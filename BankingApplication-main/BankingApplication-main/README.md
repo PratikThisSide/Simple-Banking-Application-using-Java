@@ -43,35 +43,33 @@ CREATE TABLE users (
 );
 
 CREATE TABLE accounts (
-    account_number      INT AUTO_INCREMENT PRIMARY KEY,
+    account_no          INT AUTO_INCREMENT PRIMARY KEY,
     user_id             INT NOT NULL,
     account_holder_name VARCHAR(150) NOT NULL,
-    email               VARCHAR(150),
     account_type        VARCHAR(50),
-    balance             DOUBLE DEFAULT 0,
+    balance             DOUBLE NOT NULL DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
 
 CREATE TABLE transactions (
     transaction_id   INT AUTO_INCREMENT PRIMARY KEY,
-    account_number   INT NOT NULL,
-    transaction_type VARCHAR(50),
-    amount           DOUBLE,
+    from_account     INT NOT NULL,
+    to_account       INT NOT NULL DEFAULT 0,
+    transaction_type VARCHAR(50) NOT NULL,
+    amount           DOUBLE NOT NULL,
     transaction_date DATETIME DEFAULT CURRENT_TIMESTAMP,
-    description      VARCHAR(255),
-    FOREIGN KEY (account_number) REFERENCES accounts(account_number)
+    FOREIGN KEY (from_account) REFERENCES accounts(account_no)
 );
 ```
 
 ## Configuration
 
-Update `src/main/resources/application.properties`:
+Set the database connection through environment variables:
 
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/banking_db
-spring.datasource.username=root
-spring.datasource.password=your_password
-server.port=8081
+DB_URL=jdbc:mysql://localhost:3306/banking_db
+DB_USERNAME=root
+DB_PASSWORD=your_password
 ```
 
 ## Running the App
@@ -80,7 +78,10 @@ server.port=8081
 mvn spring-boot:run
 ```
 
-Open **http://localhost:8081** in your browser.
+The application defaults to the local database URL and `root` user shown above.
+Set `DB_PASSWORD` in your environment; do not commit database credentials.
+
+Open **http://localhost:8080** in your browser.
 
 ## API Endpoints
 

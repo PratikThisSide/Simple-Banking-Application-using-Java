@@ -7,9 +7,7 @@ import com.bank.entity.Transaction;
 
 public interface AccountService {
 
-    void createAccount(Account account);
-
-    boolean createAccountDirect(Account account);
+    void createAccount(Account account, String password);
 
     Account getAccount(int accountNo);
 

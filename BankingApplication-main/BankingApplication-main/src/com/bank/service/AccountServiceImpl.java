@@ -3,6 +3,7 @@ package com.bank.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bank.dao.AccountDAO;
 import com.bank.dao.TransactionDAO;
@@ -28,12 +29,13 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public void createAccount(Account account) {
+    @Transactional
+    public void createAccount(Account account, String password) {
 
         int userId = userDAO.createUser(
                 account.getAccountHolderName(),
                 account.getEmail(),
-                account.getEmail(),
+                password,
                 "CUSTOMER");
 
         if (userId == -1) {
@@ -48,19 +50,15 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public boolean createAccountDirect(Account account) {
-        return dao.createAccount(account);
-    }
-
-    @Override
     public Account getAccount(int accountNo) {
         return dao.findById(accountNo);
     }
 
     @Override
+    @Transactional
     public void deposit(int accountNo, double amount) {
 
-        if (amount <= 0) {
+        if (!Double.isFinite(amount) || amount <= 0) {
             throw new BankingException("Deposit amount must be greater than zero.", ErrorCode.INVALID_AMOUNT);
         }
 
@@ -69,18 +67,20 @@ public class AccountServiceImpl implements AccountService {
             throw new AccountNotFoundException("Account not found: " + accountNo);
         }
 
-        double newBalance = account.getBalance() + amount;
-        if (!dao.updateBalance(accountNo, newBalance)) {
+        if (!dao.creditBalance(accountNo, amount)) {
             throw new BankingException("Deposit failed.", ErrorCode.TRANSFER_FAILED);
         }
 
-        transactionDAO.addTransaction(new Transaction(accountNo, 0, "DEPOSIT", amount));
+        if (!transactionDAO.addTransaction(new Transaction(accountNo, 0, "DEPOSIT", amount))) {
+            throw new BankingException("Deposit transaction could not be recorded.", ErrorCode.TRANSFER_FAILED);
+        }
     }
 
     @Override
+    @Transactional
     public void withdraw(int accountNo, double amount) {
 
-        if (amount <= 0) {
+        if (!Double.isFinite(amount) || amount <= 0) {
             throw new BankingException("Withdrawal amount must be greater than zero.", ErrorCode.INVALID_AMOUNT);
         }
 
@@ -89,24 +89,25 @@ public class AccountServiceImpl implements AccountService {
             throw new AccountNotFoundException("Account not found: " + accountNo);
         }
 
-        if (account.getBalance() < amount) {
+        if (!dao.debitBalance(accountNo, amount)) {
             throw new InsufficientBalanceException(
                     "Insufficient balance. Available: " + String.format("%.2f", account.getBalance()));
         }
 
-        double newBalance = account.getBalance() - amount;
-        if (!dao.updateBalance(accountNo, newBalance)) {
-            throw new BankingException("Withdrawal failed.", ErrorCode.TRANSFER_FAILED);
+        if (!transactionDAO.addTransaction(new Transaction(accountNo, 0, "WITHDRAWAL", amount))) {
+            throw new BankingException("Withdrawal transaction could not be recorded.", ErrorCode.TRANSFER_FAILED);
         }
-
-        transactionDAO.addTransaction(new Transaction(accountNo, 0, "WITHDRAWAL", amount));
     }
 
     @Override
+    @Transactional
     public void transfer(int sender, int receiver, double amount) {
 
-        if (amount <= 0) {
+        if (!Double.isFinite(amount) || amount <= 0) {
             throw new BankingException("Transfer amount must be greater than zero.", ErrorCode.INVALID_AMOUNT);
+        }
+        if (sender == receiver) {
+            throw new BankingException("Sender and receiver accounts must be different.", ErrorCode.INVALID_TRANSFER);
         }
 
         Account senderAcc = dao.findById(sender);
@@ -119,14 +120,17 @@ public class AccountServiceImpl implements AccountService {
             throw new AccountNotFoundException("Receiver account not found: " + receiver);
         }
 
-        if (senderAcc.getBalance() < amount) {
+        if (!dao.debitBalance(sender, amount)) {
             throw new InsufficientBalanceException(
                     "Insufficient balance. Available: " + String.format("%.2f", senderAcc.getBalance()));
         }
 
-        dao.updateBalance(sender, senderAcc.getBalance() - amount);
-        dao.updateBalance(receiver, receiverAcc.getBalance() + amount);
-        transactionDAO.addTransaction(new Transaction(sender, receiver, "TRANSFER", amount));
+        if (!dao.creditBalance(receiver, amount)) {
+            throw new AccountNotFoundException("Receiver account not found: " + receiver);
+        }
+        if (!transactionDAO.addTransaction(new Transaction(sender, receiver, "TRANSFER", amount))) {
+            throw new BankingException("Transfer transaction could not be recorded.", ErrorCode.TRANSFER_FAILED);
+        }
     }
 
     @Override

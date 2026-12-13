@@ -70,23 +70,13 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("error", "Minimum initial deposit is 500"));
         }
 
-        int userId = userDAO.createUser(req.getName(), req.getEmail(), req.getPassword(), "CUSTOMER");
-        if (userId == -1) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("error", "Registration failed. Username or email may already exist."));
-        }
-
         Account account = new Account();
-        account.setUserId(userId);
         account.setAccountHolderName(req.getName());
         account.setEmail(req.getEmail());
         account.setAccountType(req.getAccountType());
         account.setBalance(req.getInitialBalance());
 
-        if (!accountService.createAccountDirect(account)) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Account creation failed"));
-        }
+        accountService.createAccount(account, req.getPassword());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(Map.of("message", "Account created successfully. Username: " + req.getName()));

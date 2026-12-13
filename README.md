@@ -24,13 +24,13 @@ A simple banking system built with Java, Spring Boot, MySQL, and REST APIs. The 
 ## Run the Project
 
 1. Create the MySQL database.
-2. Configure database credentials in `application.properties`.
+2. Set the `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` environment variables.
 3. Run the application:
 
    ```bash
    mvn spring-boot:run
    ```
-4. Open `http://localhost:8081` in your browser.
+4. Open `http://localhost:8080` in your browser.
 
 ## Project Structure
 

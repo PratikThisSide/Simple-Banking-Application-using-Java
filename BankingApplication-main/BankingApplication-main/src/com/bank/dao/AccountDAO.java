@@ -13,6 +13,10 @@ public interface AccountDAO {
 	Account findByUserId(int userId);
 
 	boolean updateBalance(int accountNo, double balance);
+
+	boolean debitBalance(int accountNo, double amount);
+
+	boolean creditBalance(int accountNo, double amount);
 // Create stored procedure
 	boolean deleteAccount(int accountNo);
 

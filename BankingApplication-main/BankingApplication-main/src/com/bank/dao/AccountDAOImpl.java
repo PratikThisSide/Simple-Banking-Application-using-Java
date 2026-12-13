@@ -50,13 +50,24 @@ public class AccountDAOImpl implements AccountDAO {
         return jdbc.update(sql, balance, accountNo) > 0;
     }
 
+	@Override
+	public boolean debitBalance(int accountNo, double amount) {
+		String sql = "UPDATE accounts SET balance=balance-? WHERE account_no=? AND balance>=?";
+		return jdbc.update(sql, amount, accountNo, amount) > 0;
+	}
+
+	@Override
+	public boolean creditBalance(int accountNo, double amount) {
+		String sql = "UPDATE accounts SET balance=balance+? WHERE account_no=?";
+		return jdbc.update(sql, amount, accountNo) > 0;
+	}
+
     @Override
     public boolean deleteAccount(int accountNo) {
         String sql = "DELETE FROM accounts WHERE account_no=?";
         return jdbc.update(sql, accountNo) > 0;
     }
 
-	@Override
     @Override
     public boolean login(String username, String password) {
         String sql = "SELECT COUNT(*) FROM users WHERE username=? AND password=?";

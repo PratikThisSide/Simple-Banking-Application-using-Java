@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Scanner;
 
 import com.bank.dao.UserDAO;
-import com.bank.dao.UserDAOImpl;
 import com.bank.entity.Account;
 import com.bank.entity.Transaction;
 import com.bank.entity.User;
@@ -12,7 +11,6 @@ import com.bank.exception.AccountNotFoundException;
 import com.bank.exception.BankingException;
 import com.bank.exception.InsufficientBalanceException;
 import com.bank.service.AccountService;
-import com.bank.service.AccountServiceImpl;
 
 public class BankingController {
 
@@ -20,9 +18,9 @@ public class BankingController {
     private final UserDAO userDAO;
     private final Scanner sc;
 
-    public BankingController() {
-        this.service = new AccountServiceImpl();
-        this.userDAO = new UserDAOImpl();
+    public BankingController(AccountService service, UserDAO userDAO) {
+        this.service = service;
+        this.userDAO = userDAO;
         this.sc = new Scanner(System.in);
     }
 
@@ -101,25 +99,19 @@ public class BankingController {
             return;
         }
 
-        int userId = userDAO.createUser(name, email, password, "CUSTOMER");
-        if (userId == -1) {
-            System.out.println("  Registration failed. Username may already exist.");
-            return;
-        }
-
         Account account = new Account();
-        account.setUserId(userId);
         account.setAccountHolderName(name);
         account.setEmail(email);
         account.setAccountType(type);
         account.setBalance(balance);
 
-        if (service.createAccountDirect(account)) {
+        try {
+            service.createAccount(account, password);
             System.out.println("\n  ✔ Account created successfully!");
             System.out.println("  Username : " + name);
             System.out.println("  Please login to continue.");
-        } else {
-            System.out.println("  Account creation failed. Please try again.");
+        } catch (BankingException e) {
+            System.out.println("  Registration failed: " + e.getMessage());
         }
     }
 
@@ -208,6 +200,9 @@ public class BankingController {
         System.out.print("  Account Type (Savings/Current) : ");
         String type = sc.nextLine().trim();
 
+        System.out.print("  Initial Password: ");
+        String password = sc.nextLine().trim();
+
         System.out.print("  Initial Balance: ");
         double balance = readDouble();
 
@@ -217,7 +212,7 @@ public class BankingController {
         account.setAccountType(type);
         account.setBalance(balance);
 
-        service.createAccount(account);
+        service.createAccount(account, password);
     }
 
     private void adminDeposit() {
