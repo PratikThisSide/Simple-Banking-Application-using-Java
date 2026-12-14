@@ -60,8 +60,8 @@ public class AuthController {
         if (!req.getEmail().contains("@")) {
             return ResponseEntity.badRequest().body(Map.of("error", "Invalid email address"));
         }
-        if (req.getPassword().length() < 4) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Password must be at least 4 characters"));
+        if (req.getPassword().length() < 8) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Password must be at least 8 characters"));
         }
         if (!"Savings".equalsIgnoreCase(req.getAccountType()) && !"Current".equalsIgnoreCase(req.getAccountType())) {
             return ResponseEntity.badRequest().body(Map.of("error", "Account type must be Savings or Current"));
@@ -88,6 +88,11 @@ public class AuthController {
      */
     @PostMapping("/change-password")
     public ResponseEntity<?> changePassword(@RequestBody ChangePasswordRequest req) {
+        if (req.getUserId() <= 0 || req.getOldPassword() == null || req.getOldPassword().isBlank()
+                || req.getNewPassword() == null || req.getNewPassword().length() < 8) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "error", "Provide a valid user, current password, and new password of at least 8 characters."));
+        }
         boolean updated = userDAO.changePassword(req.getUserId(), req.getOldPassword(), req.getNewPassword());
         if (!updated) {
             return ResponseEntity.badRequest().body(Map.of("error", "Password change failed. Check userId and old password."));

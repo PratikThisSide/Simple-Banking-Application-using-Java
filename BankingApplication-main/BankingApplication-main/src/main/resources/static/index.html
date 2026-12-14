@@ -99,7 +99,7 @@
       <h2>Create a new account</h2>
       <div class="form-group"><label>Full Name</label><input id="regName" placeholder="e.g. Alice"/></div>
       <div class="form-group"><label>Email</label><input id="regEmail" type="email" placeholder="e.g. alice@mail.com"/></div>
-      <div class="form-group"><label>Password (min 4 chars)</label><input id="regPass" type="password" placeholder="Password"/></div>
+      <div class="form-group"><label>Password (min 8 chars)</label><input id="regPass" type="password" minlength="8" placeholder="Password"/></div>
       <div class="form-group">
         <label>Account Type</label>
         <select id="regType"><option value="Savings">Savings</option><option value="Current">Current</option></select>
@@ -157,7 +157,7 @@
     <div class="card">
       <h2>Change Password</h2>
       <div class="form-group"><label>Old Password</label><input id="oldPass" type="password" placeholder="Current password"/></div>
-      <div class="form-group"><label>New Password</label><input id="newPass" type="password" placeholder="New password"/></div>
+      <div class="form-group"><label>New Password (min 8 chars)</label><input id="newPass" type="password" minlength="8" placeholder="New password"/></div>
       <button class="btn" onclick="doChangePassword()">Change Password</button>
       <div id="passResult" class="result"></div>
     </div>
