@@ -69,13 +69,6 @@ public class AccountDAOImpl implements AccountDAO {
     }
 
     @Override
-    public boolean login(String username, String password) {
-        String sql = "SELECT COUNT(*) FROM users WHERE username=? AND password=?";
-        Integer count = jdbc.queryForObject(sql, Integer.class, username, password);
-        return count != null && count > 0;
-    }
-
-    @Override
     public Account findByUserId(int userId) {
         String sql = "SELECT * FROM accounts WHERE user_id=?";
         List<Account> list = jdbc.query(sql, ACCOUNT_MAPPER, userId);

@@ -78,10 +78,10 @@ public class BankingController {
             return;
         }
 
-        System.out.print("  Password (min 4 chars) : ");
+        System.out.print("  Password (min 8 chars) : ");
         String password = sc.nextLine().trim();
-        if (password.length() < 4) {
-            System.out.println("  Password must be at least 4 characters.");
+        if (password.length() < 8) {
+            System.out.println("  Password must be at least 8 characters.");
             return;
         }
 
@@ -202,6 +202,10 @@ public class BankingController {
 
         System.out.print("  Initial Password: ");
         String password = sc.nextLine().trim();
+        if (password.length() < 8) {
+            System.out.println("  Password must be at least 8 characters.");
+            return;
+        }
 
         System.out.print("  Initial Balance: ");
         double balance = readDouble();
@@ -390,8 +394,8 @@ public class BankingController {
         System.out.print("  New Password     : ");
         String newPass = sc.nextLine().trim();
 
-        if (newPass.length() < 4) {
-            System.out.println("  Password must be at least 4 characters.");
+        if (newPass.length() < 8) {
+            System.out.println("  Password must be at least 8 characters.");
             return;
         }
 

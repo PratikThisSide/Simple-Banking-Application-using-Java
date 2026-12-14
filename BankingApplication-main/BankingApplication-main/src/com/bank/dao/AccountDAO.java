@@ -20,7 +20,5 @@ public interface AccountDAO {
 // Create stored procedure
 	boolean deleteAccount(int accountNo);
 
-	boolean login(String username, String password);
-
 	List<Account> getAllAccounts();
 }
